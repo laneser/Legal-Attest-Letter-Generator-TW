@@ -90,3 +90,8 @@ ENV/
 
 # output files
 *.pdf
+
+# Generated / temp output from the letter generator
+output.pdf
+content.pdf
+blank_letter.pdf

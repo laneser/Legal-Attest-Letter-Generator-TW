@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Taiwan Legal Attest Letter",
+  "description": "Single-source-of-truth input for tw-lal-generator.py --json",
+  "type": "object",
+  "required": ["article"],
+  "properties": {
+    "senders": {
+      "description": "寄件人清單。可為多人；每人一個物件。",
+      "type": "array",
+      "items": { "$ref": "#/definitions/party" }
+    },
+    "receivers": {
+      "description": "收件人清單。",
+      "type": "array",
+      "items": { "$ref": "#/definitions/party" }
+    },
+    "cc": {
+      "description": "副本收件人清單，選填。",
+      "type": "array",
+      "items": { "$ref": "#/definitions/party" }
+    },
+    "article": {
+      "description": "存證信函內文全文。以 \\n 換行；每行最多 20 個中文字（超過會自動折行）。行首空白（縮排）會反映到信函上。",
+      "type": "string",
+      "minLength": 1
+    },
+    "output": {
+      "description": "輸出 PDF 檔名，選填，預設 output.pdf。",
+      "type": "string",
+      "default": "output.pdf"
+    }
+  },
+  "definitions": {
+    "party": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "姓名。字與字之間以半形空白分隔，會在信封欄位中對應撐開字距（例：\"王 大明\"）。",
+          "type": "string"
+        },
+        "address": {
+          "description": "詳細地址。",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
