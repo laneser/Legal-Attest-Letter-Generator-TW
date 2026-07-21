@@ -11,6 +11,11 @@ from lal_modules import core
 def _page_count(path):
     return len(PdfReader(path).pages)
 
+def _pages_are_distinct_objects(path):
+    pages = PdfReader(path).pages
+    idnums = [p.indirect_reference.idnum for p in pages]
+    return len(set(idnums)) == len(idnums)
+
 def test_generate_single_recipient_is_one_page(tmp_path):
     out = str(tmp_path / 'one.pdf')
     core.generate_text_and_letter(
@@ -36,6 +41,7 @@ def test_generate_multi_recipient_empty_cc_regression(tmp_path):
     core.clean_temp_files()
     assert os.path.exists(out)
     assert _page_count(out) >= 2   # content page(s) + appended info-box page
+    assert _pages_are_distinct_objects(out)   # regression: pages were aliased
 
 def test_generate_long_article_spans_multiple_pages(tmp_path):
     out = str(tmp_path / 'long.pdf')
@@ -50,3 +56,4 @@ def test_generate_long_article_spans_multiple_pages(tmp_path):
     core.clean_temp_files()
     assert os.path.exists(out)
     assert _page_count(out) >= 2
+    assert _pages_are_distinct_objects(out)   # regression: pages were aliased

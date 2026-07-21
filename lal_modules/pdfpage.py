@@ -6,6 +6,7 @@ class PDFPagePick:
     Select any page you want and then organize them into a new PDF file
     """
     def __init__(self, src, output_filename):
+        self.__src_path = src
         self.__src = PdfReader(src)
         self.__output = PdfWriter()
         self.__output_filename = output_filename
@@ -13,7 +14,12 @@ class PDFPagePick:
     def pick_individual_pages(self, page_num_list):
         for page_num in page_num_list:
             if self.__is_valid_page_num(self.__src, page_num):
-                self.__output.add_page(self.__src.pages[page_num])
+                # Read the template afresh for each pick. pypdf's PdfWriter
+                # caches clones by source-object identity, so adding the SAME
+                # page object twice would alias both output pages onto one
+                # object; a new reader yields a distinct object each time.
+                reader = PdfReader(self.__src_path)
+                self.__output.add_page(reader.pages[page_num])
             else:
                 print(f'pageNum {page_num} does not exist. Pass')
 
