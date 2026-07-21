@@ -63,6 +63,29 @@ def test_load_from_json_invalid_json_returns_none(tmp_path):
     bad.write_text('{not valid json', encoding='utf-8')
     assert jsoninput.load_from_json(str(bad)) is None
 
+def test_build_params_non_dict_root_returns_none():
+    assert jsoninput.build_params([1, 2, 3]) is None
+    assert jsoninput.build_params('just a string') is None
+
+def test_build_params_non_string_article_returns_none():
+    assert jsoninput.build_params({'article': 123}) is None
+
+def test_build_params_section_not_a_list_returns_none():
+    assert jsoninput.build_params({'article': 'x', 'senders': 'not a list'}) is None
+
+def test_build_params_party_not_an_object_returns_none():
+    assert jsoninput.build_params({'article': 'x', 'receivers': ['字串不是物件']}) is None
+
+def test_parties_to_lists_coerces_non_string_fields():
+    names, addresses = jsoninput.parties_to_lists([{'name': 123, 'address': None}])
+    assert names == [['']]
+    assert addresses == ['']
+
+def test_load_from_json_directory_returns_none(tmp_path):
+    # A directory path triggers IsADirectoryError (an OSError), which must be
+    # handled gracefully rather than raising.
+    assert jsoninput.load_from_json(str(tmp_path)) is None
+
 def test_load_from_json_valid(tmp_path):
     good = tmp_path / 'ok.json'
     good.write_text('{"article": "hi", "senders": [{"name": "王 大明"}]}',

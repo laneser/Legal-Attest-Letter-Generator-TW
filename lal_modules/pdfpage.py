@@ -50,9 +50,11 @@ class PDFPageMerge:
     def merge_src_page_to_dest_page(self, src_page_num, dest_page_num):
         if (self.__is_valid_page_num(self.__src, src_page_num)
                 and self.__is_valid_page_num(self.__dest, dest_page_num)):
-            dest_page = self.__dest.pages[dest_page_num]
+            # Attach the destination page to the writer first, then stamp the
+            # source page onto it. Merging a reader page that is not attached
+            # to a writer is deprecated in pypdf and documented as unreliable.
+            dest_page = self.__output.add_page(self.__dest.pages[dest_page_num])
             dest_page.merge_page(self.__src.pages[src_page_num])
-            self.__output.add_page(dest_page)
 
     def get_src_total_page(self):
         return len(self.__src.pages)
