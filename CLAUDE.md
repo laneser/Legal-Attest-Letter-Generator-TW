@@ -31,7 +31,7 @@ Tests (pytest, scoped to `tests/` via `pytest.ini`):
 uv run --with pytest --with "reportlab>=4" --with "pypdf>=4" pytest
 ```
 
-The vendored `dep/` directory (old PyPDF2 1.26 / reportlab 3.3.0) is **no longer used** — reportlab 3.3.0 does not run on Python ≥3.12. `dep/*/tests/` are those vendored libraries' own tests, not this project's.
+Dependencies come from PyPI via `uv` (PEP 723 metadata); there is no vendored copy and no `PYTHONPATH` setup. (The old vendored `dep/` and `set_pythonpath_*` scripts were removed — reportlab 3.3.0 could not run on Python ≥3.12 anyway.)
 
 An AI-facing Claude Code skill lives at `.claude/skills/tw-attest-letter/`.
 
