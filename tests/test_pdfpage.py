@@ -1,4 +1,6 @@
 """Tests for lal_modules.pdfpage over the modern pypdf API."""
+import warnings
+
 from pypdf import PdfReader
 from lal_modules import pdfpage
 
@@ -41,6 +43,19 @@ def test_insert_blank_page_after_a_real_page(tmp_path):
     pick.insert_blank_page()
     pick.save()
     assert len(PdfReader(out).pages) == 2
+
+def test_merge_emits_no_deprecation_warning(tmp_path):
+    # Regression for the pypdf deprecation behind the earlier aliasing bug:
+    # merging a bare reader page (not attached to a writer) is deprecated and
+    # documented as unreliable. This asserts the merge stays on the supported
+    # path, independent of the global pytest filterwarnings setting.
+    out = str(tmp_path / 'merged.pdf')
+    merge = pdfpage.PDFPageMerge(TEMPLATE, TEMPLATE, out)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', DeprecationWarning)
+        merge.merge_src_page_to_dest_page(0, 0)
+        merge.save()
+    assert len(PdfReader(out).pages) == 1
 
 def test_merge_reports_src_page_count(tmp_path):
     # Build a 2-page source, then check PDFPageMerge sees both.
